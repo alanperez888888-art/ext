@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Actualizar mensaje</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      padding: 40px;
+    }
+    .card {
+      max-width: 500px;
+      margin: auto;
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    h1 { font-size: 20px; margin-bottom: 10px; }
+    textarea {
+      width: 100%;
+      height: 120px;
+      margin-bottom: 10px;
+      resize: vertical;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .status {
+      margin-top: 10px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Mensaje actual</h1>
+    <textarea id="message"></textarea>
+    <button onclick="saveMessage()">Guardar</button>
+    <div class="status" id="status"></div>
+  </div>
+
+  <script>
+    const url = "https://ext4334-default-rtdb.firebaseio.com/word.json";
+
+    async function loadMessage() {
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        document.getElementById("message").value = data || "";
+      } catch (e) {
+        document.getElementById("status").innerText = "Error cargando mensaje";
+      }
+    }
+
+    async function saveMessage() {
+      const value = document.getElementById("message").value;
+      document.getElementById("status").innerText = "Guardando...";
+      try {
+        await fetch(url, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(value)
+        });
+        document.getElementById("status").innerText = "Mensaje actualizado correctamente";
+      } catch (e) {
+        document.getElementById("status").innerText = "Error al guardar";
+      }
+    }
+
+    loadMessage();
+  </script>
+</body>
+</html>
